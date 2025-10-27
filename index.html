@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+<title>Rage Room Intro</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    font-family: 'Impact', 'Arial Black', sans-serif;
+    touch-action: manipulation;
+  }
+
+  .container {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  /* 背景封面 */
+  .top {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: url('rage-bg.png') center center / cover no-repeat;
+    z-index: 1;
+  }
+
+  /* 滚动文字 */
+  .scroll-text {
+    position: absolute;
+    top: 52%;
+    left: 0;
+    width: 200%;
+    color: #fff;
+    font-size: 3.6vw; /* ✅ 缩小文字 */
+    letter-spacing: 2px;
+    white-space: nowrap;
+    animation: scroll 12s linear infinite;
+    text-align: center;
+    z-index: 2;
+
+    /* ✅ 添加黑色描边 */
+    -webkit-text-stroke: 1px black;
+    text-shadow:
+      1px 1px 2px rgba(0,0,0,0.8),
+     -1px -1px 2px rgba(0,0,0,0.8),
+      0 0 6px rgba(0,0,0,0.5);
+  }
+
+  @keyframes scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* 黄色箭头 */
+  .arrow {
+    position: absolute;
+    bottom: 12vh;
+    width: 75vw;
+    max-width: 340px;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    z-index: 3;
+  }
+
+  .arrow:active {
+    transform: translateY(-10px) scale(1.05);
+  }
+
+  /* 爆发式上冲动画 */
+  .fly-up {
+    animation: blast 0.45s ease-out forwards;
+  }
+  @keyframes blast {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    40% { transform: translateY(-20px) scale(1.05); opacity: 1; }
+    100% { transform: translateY(-140vh) scale(1.1); opacity: 0; }
+  }
+
+  @media (max-width: 480px) {
+    .scroll-text { font-size: 4.2vw; } /* ✅ 手机屏稍微放大一点 */
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="top"></div>
+
+  <div class="scroll-text">
+    ANGER ROOM &nbsp; | &nbsp; ANGER RELEASE ROOM &nbsp; | &nbsp; ANGER ROOM &nbsp; | &nbsp; ANGER RELEASE ROOM &nbsp; | &nbsp;
+  </div>
+
+  <img src="arrow.png" class="arrow" id="enterBtn" alt="Enter">
+</div>
+
+<script>
+  const arrow = document.getElementById('enterBtn');
+
+  arrow.addEventListener('touchstart', () => {
+    arrow.style.transform = 'translateY(-10px) scale(1.05)';
+  });
+  arrow.addEventListener('touchend', () => {
+    arrow.classList.add('fly-up');
+    setTimeout(() => {
+      window.location.href = 'pillow.html';
+    }, 450);
+  });
+
+  arrow.addEventListener('click', () => {
+    arrow.classList.add('fly-up');
+    setTimeout(() => {
+      window.location.href = 'menu.html';
+    }, 450);
+  });
+</script>
+
+</body>
+</html>

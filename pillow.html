@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+  <title>Pillow Fight — Rage Room</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<!-- 🔙 返回按钮 -->
+<a href="menu.html" class="back-btn">⟵</a>
+
+<style>
+  .back-btn {
+    position: fixed;
+    top: 3vh;
+    left: 3vw;
+    font-size: 7vw;
+    color: #f7c600; /* 按钮颜色：亮黄色 */
+    text-decoration: none;
+    z-index: 999;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    user-select: none;
+  }
+
+  .back-btn:active {
+    transform: scale(1.2);
+    opacity: 0.7;
+  }
+</style>
+<body>
+  <img id="pillow" src="pillow.png" alt="Pillow" />
+  <audio id="pillowSound" src="pillow.mp3" preload="auto"></audio>
+  <script src="script.js"></script>
+</body>
+</html>

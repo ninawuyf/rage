@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+<title>Choose Room</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: url('rage-bg-02.png') center/cover no-repeat;
+    font-family: 'Impact', 'Arial Black', sans-serif;
+    touch-action: pan-y;
+  }
+
+  /* 滑动容器 */
+  .slider {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 2vw; /* ✅ 最小间距 */
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+  }
+  .slider::-webkit-scrollbar { display: none; }
+
+  /* 两侧占位，用于居中滑动 */
+  .spacer {
+    flex: 0 0 8vw;
+  }
+
+  /* 图标容器 */
+  .room {
+    position: relative;
+    flex: 0 0 auto;
+    width: 68vw;             /* ✅ 稍再放大 */
+    max-width: 380px;
+    aspect-ratio: 1 / 1.1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    scroll-snap-align: center;
+    transition: transform 0.25s ease;
+    animation: wiggle 3s ease-in-out infinite;
+  }
+
+  /* 图标图片 */
+  .room img {
+    width: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 12px rgba(0,0,0,0.5));
+    transition: transform 0.25s ease;
+  }
+
+  /* 点击反馈 */
+  .room:active img { transform: scale(1.08); }
+
+  /* 摇晃动效 */
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-1.8deg); }
+    50% { transform: rotate(1.6deg); }
+    75% { transform: rotate(-1deg); }
+  }
+
+  /* 聚焦放大 / 旁边缩小 */
+  .focused { transform: scale(1.1); }
+  .not-focused { transform: scale(0.9); opacity: 0.9; }
+</style>
+</head>
+<body>
+
+  <div class="slider" id="slider">
+    <div class="spacer"></div>
+    
+    <div class="room" onclick="enterRoom('pillow.html')">
+      <img src="pillow-icon.png" alt="Pillow">
+    </div>
+
+    <div class="room" onclick="enterRoom('punch.html')">
+      <img src="punch-icon.png" alt="Punch">
+    </div>
+
+    <div class="room" onclick="enterRoom('tv.html')">
+      <img src="tv-icon.png" alt="TV">
+    </div>
+
+    <div class="spacer"></div>
+  </div>
+
+<script>
+  const slider = document.getElementById('slider');
+  const rooms = document.querySelectorAll('.room');
+
+  // ✅ 页面加载时让第二个图标居中
+  window.addEventListener('load', () => {
+    const secondRoom = rooms[1];
+    const offset = secondRoom.offsetLeft - (window.innerWidth / 2) + (secondRoom.offsetWidth / 2);
+    slider.scrollLeft = offset;
+    updateFocus();
+  });
+
+  // 点击跳转页面
+  function enterRoom(page){
+    rooms.forEach(r => r.style.pointerEvents = 'none');
+    setTimeout(() => { window.location.href = page; }, 200);
+  }
+
+  // 滑动时聚焦放大
+  slider.addEventListener('scroll', updateFocus);
+  function updateFocus(){
+    const center = slider.scrollLeft + slider.offsetWidth / 2;
+    rooms.forEach(room => {
+      const boxCenter = room.offsetLeft + room.offsetWidth / 2;
+      const distance = Math.abs(center - boxCenter);
+      if (distance < room.offsetWidth * 0.3) {
+        room.classList.add('focused');
+        room.classList.remove('not-focused');
+      } else {
+        room.classList.remove('focused');
+        room.classList.add('not-focused');
+      }
+    });
+  }
+
+  // 触控滑动逻辑
+  let startX = 0, scrollLeft = 0, isDown = false;
+  slider.addEventListener('touchstart', e => {
+    isDown = true;
+    startX = e.touches[0].pageX - slider.offsetLeft;
+    scrollLeft = slider.scrollLeft;
+  });
+  slider.addEventListener('touchend', () => isDown = false);
+  slider.addEventListener('touchmove', e => {
+    if(!isDown) return;
+    e.preventDefault();
+    const x = e.touches[0].pageX - slider.offsetLeft;
+    const walk = (x - startX) * 1.2;
+    slider.scrollLeft = scrollLeft - walk;
+  });
+</script>
+
+</body>
+</html>

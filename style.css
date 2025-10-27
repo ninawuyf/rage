@@ -1,0 +1,24 @@
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body{
+  width:100vw; height:100vh; background:#000; overflow:hidden; touch-action:none; position:relative;
+}
+
+/* 用 CSS 变量控制位置与角度，GPU 直出，超跟手 */
+#pillow{
+    position:absolute;
+    width:60vw;      /* ✅ 枕头更大，占屏宽 60% */
+    max-width:400px; /* ✅ 上限放宽 */
+  left:0; top:0;
+  transform-origin:50% 50%;
+  /* 初始位置：居中靠下 */
+  --x: 50vw; --y: 70vh; --r: 0deg;
+  transform: translate3d(var(--x), var(--y), 0) translate(-50%, -50%) rotate(var(--r));
+  will-change: transform;
+  user-select:none; -webkit-user-drag:none; pointer-events:auto; touch-action:none;
+  z-index:10;
+}
+
+.feather{
+  position:absolute; width:100px; opacity:.9; pointer-events:none; z-index:5;
+  filter:drop-shadow(0 0 2px rgba(255,255,255,.6));
+}

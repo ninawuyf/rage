@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no"
+/>
+  <title>Punch Bag Test</title>
+  <!-- 🔙 返回按钮 -->
+<a href="menu.html" class="back-btn">⟵</a>
+
+<style>
+  .back-btn {
+    position: fixed;
+    top: 3vh;
+    left: 3vw;
+    font-size: 7vw;
+    color: #f7c600; /* 按钮颜色：亮黄色 */
+    text-decoration: none;
+    z-index: 999;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    user-select: none;
+  }
+
+  .back-btn:active {
+    transform: scale(1.2);
+    opacity: 0.7;
+  }
+</style>
+  <style>
+    :root {
+      --bg: #ffffff;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: black;
+      overscroll-behavior: contain;
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    /* 全屏容器，居中对齐 */
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+    }
+    /* 图像自适应：优先高度铺满，保持竖屏比例 */
+    .bag {
+      max-height: 82vh;  /* 让上下留一点呼吸空间 */
+      max-width: 88vw;
+      width: auto;
+      height: auto;
+      image-rendering: auto;
+      transition: transform 120ms ease;
+      will-change: transform;
+      pointer-events: none; /* 点击交互在容器上监听，避免选择/拖动图片 */
+    }
+    /* 轻微“后仰”视觉反馈，可按需调大 */
+    .bag--hit {
+      transform: rotate(-2deg) translateY(2px) scale(0.995);
+    }
+
+    /* 点击热区：覆盖全屏，接受 pointer/touch/click */
+    .hotzone {
+      position: fixed;
+      inset: 0;
+      /* 可视化调试时打开下一行背景色看看点击范围
+      background: rgba(255,0,0,0.05);
+      */
+    }
+
+    /* iOS 兼容，去掉长按菜单/系统手势的一些影响 */
+    * {
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: rgba(0,0,0,0);
+    }
+
+    /* 简单的加载态（可选） */
+    .loading {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font: 15px/1.5 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: #888;
+    }
+    .loading.hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div id="loading" class="loading">加载素材中…</div>
+
+  <div class="stage" aria-label="punch-bag-stage">
+    <img id="bag" class="bag" src="assets/bag_idle.png" alt="Punching bag" />
+  </div>
+  <div id="hotzone" class="hotzone" aria-label="tap-to-punch" title="Tap anywhere to punch"></div>
+
+  <script>
+    // ------- 素材路径（按需修改） -------
+    const IMG_IDLE = "assets/bag_idle.png";
+    const IMG_HIT  = "assets/bag_hit.png";
+    const SND_PUNCH = "assets/punch.mp3";
+
+    // ------- 参数可调节 -------
+    const HIT_DISPLAY_MS = 180;     // 被击中画面显示时长（毫秒）
+    const MIN_INTERVAL_MS = 100;    // 连击最小间隔，避免过快触发
+    const VIBRATE_MS = 40;          // 震动时长（设备支持时生效）
+
+    // ------- 预加载图像 -------
+    const preloadImage = (src) =>
+      new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(src);
+        img.onerror = reject;
+        img.src = src;
+      });
+
+    // ------- 声音准备 -------
+    // iOS 需要在首次用户手势后才能播放，点击时我们会触发一次 play。
+    const punchAudio = new Audio(SND_PUNCH);
+    punchAudio.preload = "auto";
+
+    // 创建（可选）的 AudioContext，提升兼容性
+    let audioCtx;
+    function resumeAudioContext() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      } catch (e) { /* 忽略 */ }
+    }
+
+    // ------- 主交互逻辑 -------
+    const bag = document.getElementById("bag");
+    const hotzone = document.getElementById("hotzone");
+    const loading = document.getElementById("loading");
+
+    let lastPunchTime = 0;
+    let hitTimer = null;
+
+    async function init() {
+      try {
+        await Promise.all([
+          preloadImage(IMG_IDLE),
+          preloadImage(IMG_HIT),
+        ]);
+      } catch (e) {
+        console.warn("图片预加载失败：", e);
+      } finally {
+        loading.classList.add("hidden");
+      }
+
+      // 确保初始图
+      bag.src = IMG_IDLE;
+
+      // 事件：pointerdown 覆盖鼠标与触屏
+      hotzone.addEventListener("pointerdown", onPunch, { passive: true });
+
+      // 防止双击缩放
+      let lastTouchEnd = 0;
+      document.addEventListener('touchend', function(e) {
+        const now = Date.now();
+        if (now - lastTouchEnd <= 350) {
+          e.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, { passive: false });
+
+      // 防止长按菜单
+      document.addEventListener('contextmenu', e => e.preventDefault());
+    }
+
+    function onPunch(ev) {
+      const now = Date.now();
+      if (now - lastPunchTime < MIN_INTERVAL_MS) return;
+      lastPunchTime = now;
+
+      // iOS 音频策略：确保在手势内恢复并播放
+      resumeAudioContext();
+      try {
+        // 重新从头播放（允许连击）
+        punchAudio.currentTime = 0;
+        punchAudio.play().catch(() => {/* 某些环境会拒绝，忽略 */});
+      } catch (e) { /* 忽略 */ }
+
+      // 震动反馈（可选）
+      if (navigator.vibrate) {
+        navigator.vibrate(VIBRATE_MS);
+      }
+
+      // 切换为“被击中”图，并加轻微变形 class
+      bag.src = IMG_HIT;
+      bag.classList.add("bag--hit");
+
+      // 清旧 timer，保证最后一次点按能完整显示
+      if (hitTimer) clearTimeout(hitTimer);
+      hitTimer = setTimeout(() => {
+        bag.src = IMG_IDLE;
+        bag.classList.remove("bag--hit");
+      }, HIT_DISPLAY_MS);
+    }
+
+    // 视口变化时，确保布局自然即可（这里用 CSS 控制，无需额外 JS）
+    window.addEventListener("load", init, { once: true });
+  </script>
+</body>
+</html>

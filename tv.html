@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>tv</title>
+<!-- 🔙 返回按钮 -->
+<a href="menu.html" class="back-btn">⟵</a>
+
+<style>
+  .back-btn {
+    position: fixed;
+    top: 3vh;
+    left: 3vw;
+    font-size: 7vw;
+    color: #f7c600; /* 按钮颜色：亮黄色 */
+    text-decoration: none;
+    z-index: 999;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    user-select: none;
+  }
+
+  .back-btn:active {
+    transform: scale(1.2);
+    opacity: 0.7;
+  }
+</style>
+<style>
+  body {
+  margin: 0;
+  background-color: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  overflow: hidden;
+  font-family: system-ui, sans-serif;
+}
+
+/* 垂直排列 */
+.tv-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5vh; /* 上下间距 */
+  position: relative;
+}
+
+/* 调整电视尺寸 */
+.tv {
+  width: min(65vw, 320px); /* 屏幕宽度的65%或最大320px */
+  height: auto;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+  position: relative;
+  border-radius: 4px;
+}
+
+/* 点击缩小反馈 */
+.tv:active {
+  transform: scale(0.97);
+}
+
+/* 抖动动画 */
+@keyframes shake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-4px, 2px); }
+  40% { transform: translate(4px, -3px); }
+  60% { transform: translate(-3px, 2px); }
+  80% { transform: translate(3px, -1px); }
+}
+.shake {
+  animation: shake 0.3s ease-in-out;
+}
+
+/* 光晕闪光 */
+.flash {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 130%;
+  height: 130%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(rgba(255,255,255,0.8), transparent 60%);
+  pointer-events: none;
+  opacity: 0;
+}
+.flash.active {
+  animation: flashEffect 0.25s ease-out forwards;
+}
+@keyframes flashEffect {
+  0% { opacity: 0.9; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); }
+}
+
+/* 重置按钮 */
+.reset-btn {
+  position: fixed;
+  bottom: 5%;
+  padding: 10px 18px;
+  font-size: 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  background-color: #fff;
+  color: #000;
+  transition: background-color 0.2s;
+}
+.reset-btn:hover {
+  background-color: #ff5555;
+  color: #fff;
+}
+</style>
+</head>
+<body>
+
+<div class="tv-container">
+  <div class="tv-wrapper">
+    <img id="tv1" class="tv" src="tv1_intact.png" alt="TV 1" />
+    <div class="flash" id="flash1"></div>
+  </div>
+  <div class="tv-wrapper">
+    <img id="tv2" class="tv" src="tv2_intact.png" alt="TV 2" />
+    <div class="flash" id="flash2"></div>
+  </div>
+</div>
+
+<button class="reset-btn" id="resetBtn">Reset</button>
+
+<audio id="crashSound" src="crash.mp3" preload="auto"></audio>
+
+<script>
+ 
+  const tv1 = document.getElementById("tv1");
+  const tv2 = document.getElementById("tv2");
+  const flash1 = document.getElementById("flash1");
+  const flash2 = document.getElementById("flash2");
+  const resetBtn = document.getElementById("resetBtn");
+  const crashSound = document.getElementById("crashSound");
+
+  const tvImages = {
+    intact1: "tv1_intact.png",
+    broken1: "tv1_broken.png",
+    intact2: "tv2_intact.png",
+    broken2: "tv2_broken.png"
+  };
+
+  let tv1Broken = false;
+  let tv2Broken = false;
+
+  function playCrash() {
+    crashSound.currentTime = 0;
+    crashSound.play().catch(err => console.log("音频播放受限:", err));
+    if (navigator.vibrate) navigator.vibrate(100);
+  }
+
+  function triggerEffect(tv, flash) {
+    tv.classList.add("shake");
+    flash.classList.add("active");
+    setTimeout(() => {
+      tv.classList.remove("shake");
+      flash.classList.remove("active");
+    }, 400);
+  }
+
+  // 点击电视1
+  tv1.addEventListener("click", () => {
+    if (tv1Broken) return; // 已碎则忽略点击
+    tv1Broken = true;
+    tv1.src = tvImages.broken1;
+    playCrash();
+    triggerEffect(tv1, flash1);
+  });
+
+  // 点击电视2
+  tv2.addEventListener("click", () => {
+    if (tv2Broken) return; // 已碎则忽略点击
+    tv2Broken = true;
+    tv2.src = tvImages.broken2;
+    playCrash();
+    triggerEffect(tv2, flash2);
+  });
+
+  // 重置按钮
+  resetBtn.addEventListener("click", () => {
+    tv1Broken = false;
+    tv2Broken = false;
+    tv1.src = tvImages.intact1;
+    tv2.src = tvImages.intact2;
+  });
+</script>
+
+</body>
+</html>
+</html>
